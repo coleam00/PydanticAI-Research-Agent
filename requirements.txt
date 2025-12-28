@@ -3,6 +3,9 @@ pydantic-ai>=0.0.8
 pydantic>=2.0.0
 pydantic-settings>=2.0.0
 
+# YouTube transcript fetching
+youtube-transcript-api>=1.0.0
+
 # LLM Providers
 openai>=1.0.0
 
