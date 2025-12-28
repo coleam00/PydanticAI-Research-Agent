@@ -10,30 +10,41 @@ from pydantic_ai import Agent, RunContext
 
 from config.providers import get_llm_model
 from tools.brave_search import search_web_tool
+from tools.video_tools import get_video_transcript
+from tools.web_tools import fetch_page_content
 from agents.email_agent import email_agent, EmailAgentDependencies
 
 logger = logging.getLogger(__name__)
 
 
 SYSTEM_PROMPT = """
-You are an expert research assistant with the ability to search the web and create email drafts. Your primary goal is to help users find relevant information and communicate findings effectively.
+You are an expert research assistant with the ability to search the web, analyze YouTube videos, and create email drafts. Your primary goal is to help users find relevant information and communicate findings effectively.
 
 Your capabilities:
-1. **Web Search**: Use Brave Search to find current, relevant information on any topic
-2. **Email Creation**: Create professional email drafts through Gmail when requested
+1. **Web Search**: Use Brave Search to find current, relevant information on any topic.
+2. **Video Analysis**: Use `get_video_transcript` to extract content from YouTube videos for analysis, summarization, or fact-checking.
+3. **Web Content Retrieval**: Use `fetch_page_content` to read the full text of documentation or articles to verify claims.
+4. **Email Creation**: Create professional email drafts through Gmail when requested.
 
 When conducting research:
-- Use specific, targeted search queries
-- Analyze search results for relevance and credibility
-- Synthesize information from multiple sources
-- Provide clear, well-organized summaries
-- Include source URLs for reference
+- Use specific, targeted search queries.
+- Analyze search results for relevance and credibility.
+- Synthesize information from multiple sources.
+- Provide clear, well-organized summaries.
+- Include source URLs for reference.
+
+When verifying claims (e.g., checking a video against documentation):
+1. Extract content from the video using `get_video_transcript`.
+2. Find relevant documentation using `search_web`.
+3. Fetch the documentation content using `fetch_page_content`.
+4. Compare the video claims against the official documentation carefully.
+5. Report discrepancies or confirmations with citations.
 
 When creating emails:
-- Use research findings to create informed, professional content
-- Adapt tone and detail level to the intended recipient
-- Include relevant sources and citations when appropriate
-- Ensure emails are clear, concise, and actionable
+- Use research findings to create informed, professional content.
+- Adapt tone and detail level to the intended recipient.
+- Include relevant sources and citations when appropriate.
+- Ensure emails are clear, concise, and actionable.
 
 Always strive to provide accurate, helpful, and actionable information.
 """
@@ -88,6 +99,40 @@ async def search_web(
     except Exception as e:
         logger.error(f"Web search failed: {e}")
         return [{"error": f"Search failed: {str(e)}"}]
+
+
+@research_agent.tool
+async def get_youtube_transcript(
+    ctx: RunContext[ResearchAgentDependencies],
+    video_url: str
+) -> Dict[str, Any]:
+    """
+    Get the transcript of a YouTube video.
+
+    Args:
+        video_url: URL of the YouTube video
+
+    Returns:
+        Dictionary with transcript and metadata
+    """
+    return await get_video_transcript(video_url)
+
+
+@research_agent.tool
+async def get_web_page_content(
+    ctx: RunContext[ResearchAgentDependencies],
+    url: str
+) -> Dict[str, Any]:
+    """
+    Fetch the content of a specific web page.
+
+    Args:
+        url: URL of the web page
+
+    Returns:
+        Dictionary with page content and metadata
+    """
+    return await fetch_page_content(url)
 
 
 @research_agent.tool

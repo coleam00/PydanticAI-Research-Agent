@@ -2,13 +2,18 @@
 Flexible provider configuration for LLM models.
 """
 
-from typing import Optional
+from typing import Optional, Union
+import os
+
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.models.openai import OpenAIModel
+from pydantic_ai.models.google import GoogleModel
+from pydantic_ai.providers.google import GoogleProvider
+
 from .settings import settings
 
 
-def get_llm_model(model_choice: Optional[str] = None) -> OpenAIModel:
+def get_llm_model(model_choice: Optional[str] = None) -> Union[OpenAIModel, GoogleModel]:
     """
     Get LLM model configuration based on environment variables.
     
@@ -16,8 +21,21 @@ def get_llm_model(model_choice: Optional[str] = None) -> OpenAIModel:
         model_choice: Optional override for model choice
     
     Returns:
-        Configured OpenAI-compatible model
+        Configured OpenAI-compatible model or Google model
     """
+    provider_name = settings.llm_provider.lower()
+
+    # Check for Google/Gemini provider
+    if provider_name == "google":
+        model_name = model_choice or settings.llm_model
+        # GoogleProvider typically reads GOOGLE_API_KEY from env
+        # but we can pass it explicitly if stored in settings
+        api_key = os.getenv("GOOGLE_API_KEY") or getattr(settings, "google_api_key", None)
+
+        provider = GoogleProvider(api_key=api_key)
+        return GoogleModel(model_name, provider=provider)
+
+    # Default to OpenAI
     llm_choice = model_choice or settings.llm_model
     base_url = settings.llm_base_url
     api_key = settings.llm_api_key
