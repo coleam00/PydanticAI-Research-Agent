@@ -30,6 +30,7 @@ wheels/
 MANIFEST
 
 # Virtual environments
+.venv/
 venv/
 venv_linux/
 venv_windows/
