@@ -13,6 +13,10 @@ openai>=1.0.0
 httpx>=0.25.0
 # brave-search>=0.2.0  # Skip for now due to dependency conflicts
 
+# FastAPI backend
+fastapi>=0.109.0
+uvicorn>=0.27.0
+
 # Gmail integration
 google-auth>=2.0.0
 google-auth-oauthlib>=1.0.0
